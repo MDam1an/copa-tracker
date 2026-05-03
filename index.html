@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0A0E1A" />
+  <meta name="description" content="Controle seu álbum de figurinhas da Copa do Mundo 2026 — Panini" />
+  <title>Copa 2026 — Álbum de Figurinhas</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+  <!-- ─── APP SHELL ─── -->
+  <div id="app-shell">
+
+    <!-- Header -->
+    <header id="app-header">
+      <div class="header-logo">
+        <div class="header-logo-icon">⚽</div>
+        <div class="header-logo-text">Copa <span>2026</span></div>
+      </div>
+      <div class="header-right" id="header-right">
+        <!-- preenchido pelo JS quando logado -->
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main id="main-content">
+
+      <!-- AUTH -->
+      <div class="view active" id="view-auth"></div>
+
+      <!-- ÁLBUM -->
+      <div class="view" id="view-album"></div>
+
+      <!-- STATS -->
+      <div class="view" id="view-stats"></div>
+
+      <!-- AMIGOS -->
+      <div class="view" id="view-amigos"></div>
+
+      <!-- TROCAS -->
+      <div class="view" id="view-trocas"></div>
+
+      <!-- PERFIL -->
+      <div class="view" id="view-perfil"></div>
+
+    </main>
+
+    <!-- Bottom Nav (oculto no auth) -->
+    <nav id="bottom-nav" style="display:none">
+      <button class="nav-item" data-view="album" onclick="App.navigate('album')">
+        <span class="nav-icon">📖</span>
+        <span>Álbum</span>
+      </button>
+      <button class="nav-item" data-view="stats" onclick="App.navigate('stats')">
+        <span class="nav-icon">📊</span>
+        <span>Stats</span>
+      </button>
+      <button class="nav-item" data-view="amigos" onclick="App.navigate('amigos')">
+        <span class="nav-icon">👥</span>
+        <span>Amigos</span>
+      </button>
+      <button class="nav-item" data-view="perfil" onclick="App.navigate('perfil')">
+        <span class="nav-icon">👤</span>
+        <span>Perfil</span>
+      </button>
+    </nav>
+
+  </div><!-- /app-shell -->
+
+  <!-- ─── SCRIPTS ─── -->
+  <script src="js/data.js"></script>
+  <script src="js/services/firebase.js"></script>
+  <script src="js/utils/toast.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/views.js"></script>
+  <script>
+    // Inicia o app
+    document.addEventListener("DOMContentLoaded", () => {
+      App.init();
+
+      // Auth state → mostrar/ocultar nav
+      AuthService.onAuthChanged(user => {
+        const nav    = document.getElementById("bottom-nav");
+        const hRight = document.getElementById("header-right");
+
+        if (user) {
+          nav.style.display = "flex";
+          hRight.innerHTML = `
+            <button onclick="App.navigate('perfil')" style="gap:6px;display:flex;align-items:center">
+              <span style="font-size:12px;opacity:0.6">👤</span>
+              <span id="header-username">conta</span>
+            </button>
+          `;
+          // Atualiza username no header
+          EventBus.on("user:updated", data => {
+            const el = document.getElementById("header-username");
+            if (el && data?.displayName) el.textContent = `@${data.displayName}`;
+          });
+        } else {
+          nav.style.display = "none";
+          hRight.innerHTML = "";
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
